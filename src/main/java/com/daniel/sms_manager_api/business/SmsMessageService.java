@@ -4,6 +4,7 @@ package com.daniel.sms_manager_api.business;
 import com.daniel.sms_manager_api.business.dto.SmsMessageRequestDTO;
 import com.daniel.sms_manager_api.infrastructure.entity.SmsMessage;
 import com.daniel.sms_manager_api.infrastructure.enums.SmsStatus;
+import com.daniel.sms_manager_api.infrastructure.exceptions.ResourceNotFoundException;
 import com.daniel.sms_manager_api.infrastructure.repository.SmsMessageRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -37,7 +38,7 @@ public class SmsMessageService {
 
         public SmsMessage consultarMensagem(Long id){
             //Buscar
-            return repository.findById(id).orElseThrow(() -> new RuntimeException("Mensagem não encontrada"));
+            return repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Mensagem não encontrada."));
         }
 
         public List<SmsMessage> listarMensagens(){
@@ -45,7 +46,7 @@ public class SmsMessageService {
         }
 
         public SmsMessage alterarMensagem(SmsMessageRequestDTO dto, Long id){
-           SmsMessage sms = repository.findById(id).orElseThrow(() -> new RuntimeException("Mensagem não encontrada."));
+           SmsMessage sms = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Mensagem não encontrada."));
            sms.setRemetente(dto.getRemetente());
            sms.setNumeroDestinatario(dto.getNumeroDestinatario());
            sms.setMensagem(dto.getMensagem());
@@ -53,13 +54,13 @@ public class SmsMessageService {
         }
 
         public SmsMessage alterarStatus(SmsStatus status, Long id){
-            SmsMessage sms = repository.findById(id).orElseThrow(() -> new RuntimeException("Mensagem não encontrada."));
+            SmsMessage sms = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Mensagem não encontrada."));
             sms.setStatus(status);
             return repository.save(sms);
         }
 
         public void deletaMensagem(Long id){
-            SmsMessage sms = repository.findById(id).orElseThrow(() -> new RuntimeException("Mensagem não encontrada."));
+            SmsMessage sms = repository.findById(id).orElseThrow(() -> new ResourceNotFoundException("Mensagem não encontrada."));
             repository.delete(sms);
         }
 
