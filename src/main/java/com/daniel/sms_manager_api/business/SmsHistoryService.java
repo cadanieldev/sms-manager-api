@@ -6,6 +6,7 @@ import com.daniel.sms_manager_api.business.dto.SmsHistoryRequestDTO;
 import com.daniel.sms_manager_api.business.dto.SmsHistoryResponseDTO;
 import com.daniel.sms_manager_api.infrastructure.entity.SmsHistory;
 import com.daniel.sms_manager_api.infrastructure.entity.SmsMessage;
+import com.daniel.sms_manager_api.infrastructure.exceptions.ResourceNotFoundException;
 import com.daniel.sms_manager_api.infrastructure.repository.SmsHistoryRepository;
 import com.daniel.sms_manager_api.infrastructure.repository.SmsMessageRepository;
 import lombok.RequiredArgsConstructor;
@@ -23,7 +24,7 @@ public class SmsHistoryService {
 
     public SmsHistoryResponseDTO salvarHistorico(SmsHistoryRequestDTO dto){
         SmsMessage sms = smsMessageRepository.findById(dto.getSmsMessageId()).orElseThrow(() ->
-                new RuntimeException("Mensagem não encontrada."));
+                new ResourceNotFoundException("Mensagem não encontrada."));
 
         //Criar a entidade/historico
         SmsHistory history = new SmsHistory();
@@ -43,7 +44,7 @@ public class SmsHistoryService {
 
 
     public SmsHistoryResponseDTO consultarHistorico(Long id){
-       SmsHistory history = smsHistoryRepository.findById(id).orElseThrow(() -> new RuntimeException("Histórico não encontrado."));
+       SmsHistory history = smsHistoryRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException ("Histórico não encontrado."));
         return mapper.toDto(history);
     }
 
