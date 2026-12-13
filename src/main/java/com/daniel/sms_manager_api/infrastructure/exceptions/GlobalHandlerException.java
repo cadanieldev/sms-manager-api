@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @RestControllerAdvice
 
@@ -29,15 +30,18 @@ public class GlobalHandlerException {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponseDTO> handleMethodArgumentNotValidException(MethodArgumentNotValidException ex) {
 
-        String mensagem = ex.getBindingResult().getFieldError().getDefaultMessage();
+        List<String> mensagens =
+                ex.getBindingResult().getFieldErrors().stream().map(error -> error.getDefaultMessage())
+                        .toList();
+
 
         ErrorResponseDTO errorResponseDTO = ErrorResponseDTO.builder()
                 .timestamp(LocalDateTime.now())
                 .status(HttpStatus.BAD_REQUEST.value())
-                .message(mensagem)
+                .messages(mensagens)
                 .build();
 
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(errorResponseDTO);
+        return ResponseEntity.badRequest().body(errorResponseDTO);
 
     }
 }
