@@ -3,6 +3,7 @@ package com.daniel.sms_manager_api.controller;
 import com.daniel.sms_manager_api.business.SmsHistoryService;
 import com.daniel.sms_manager_api.business.dto.SmsHistoryRequestDTO;
 import com.daniel.sms_manager_api.business.dto.SmsHistoryResponseDTO;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,7 +19,7 @@ public class SmsHistoryController {
     private final SmsHistoryService service;
 
     @PostMapping
-    public ResponseEntity<SmsHistoryResponseDTO> salvar(@RequestBody SmsHistoryRequestDTO dto){
+    public ResponseEntity<SmsHistoryResponseDTO> salvar(@RequestBody @Valid SmsHistoryRequestDTO dto){
         return ResponseEntity.status(HttpStatus.CREATED).body(service.salvarHistorico(dto));
     }
 
