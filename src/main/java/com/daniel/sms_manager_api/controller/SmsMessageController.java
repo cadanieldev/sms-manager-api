@@ -5,6 +5,7 @@ import com.daniel.sms_manager_api.business.SmsMessageService;
 import com.daniel.sms_manager_api.business.dto.SmsMessageRequestDTO;
 import com.daniel.sms_manager_api.infrastructure.entity.SmsMessage;
 import com.daniel.sms_manager_api.infrastructure.enums.SmsStatus;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,7 +20,7 @@ public class SmsMessageController {
     private final SmsMessageService service;
 
     @PostMapping
-    public ResponseEntity<SmsMessage> salvar(@RequestBody SmsMessageRequestDTO dto){
+    public ResponseEntity<SmsMessage> salvar(@RequestBody @Valid SmsMessageRequestDTO dto){
         return ResponseEntity.ok(service.salvarMensagem(dto));
     }
 
@@ -35,7 +36,7 @@ public class SmsMessageController {
 
     @PutMapping("/{id}")
     public ResponseEntity<SmsMessage> updateMensagem(@PathVariable Long id,
-                                                     @RequestBody SmsMessageRequestDTO dto){
+                                                     @RequestBody @Valid SmsMessageRequestDTO dto){
         return ResponseEntity.ok(service.alterarMensagem(dto, id));
     }
 
