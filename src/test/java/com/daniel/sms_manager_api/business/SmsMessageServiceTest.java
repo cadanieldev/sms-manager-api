@@ -3,6 +3,7 @@ package com.daniel.sms_manager_api.business;
 import com.daniel.sms_manager_api.business.dto.SmsMessageRequestDTO;
 import com.daniel.sms_manager_api.infrastructure.entity.SmsMessage;
 import com.daniel.sms_manager_api.infrastructure.enums.SmsStatus;
+import com.daniel.sms_manager_api.infrastructure.exceptions.ResourceNotFoundException;
 import com.daniel.sms_manager_api.infrastructure.repository.SmsMessageRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -11,6 +12,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -26,7 +28,7 @@ public class SmsMessageServiceTest {
     private SmsMessageService service;
 
     @Test
-    void deveSalvarMensagemComSucesso(){
+    void deveSalvarMensagemComSucesso() {
         //Criação dos dados
         SmsMessageRequestDTO dto = SmsMessageRequestDTO.builder()
                 .remetente("Daniel")
@@ -49,7 +51,25 @@ public class SmsMessageServiceTest {
         assertFalse(resultado.getDataCriada().isAfter(LocalDateTime.now()));
 
         verify(repository, times(1)).save(any(SmsMessage.class));
-
-
     }
+
+    @Test
+    void deveLancarExcecaoQuandoMensagemNaoExistir(){
+
+        Long id = 999L;
+
+        //Simular uma consulta por ID vazio
+        when(repository.findById(id)).thenReturn(Optional.empty());
+
+        //Executar e verificar se a exceção foi lançada
+
+        ResourceNotFoundException exception = assertThrows(ResourceNotFoundException.class, () -> service.consultarMensagem(id));
+
+        // Verificando
+        assertEquals("Mensagem não encontrada.", exception.getMessage());
+
+        verify(repository, times(1)).findById(id);
+        verifyNoMoreInteractions(repository);
+    }
+
 }
