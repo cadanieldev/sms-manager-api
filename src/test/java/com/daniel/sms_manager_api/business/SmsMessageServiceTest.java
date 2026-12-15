@@ -72,4 +72,25 @@ public class SmsMessageServiceTest {
         verifyNoMoreInteractions(repository);
     }
 
+    @Test
+    void deveConsultarUmaMensagemExistente(){
+
+        //Criação da entidade com ID
+        SmsMessage mensagem = SmsMessage.builder()
+                .id(999L)
+                .build();
+        //Comportamento do repository
+        when(repository.findById(999L)).thenReturn(Optional.of(mensagem));
+
+        //Executar a service e verificar o resultado/guardar
+        SmsMessage resultado = service.consultarMensagem(999L);
+
+        //Verificações
+        assertNotNull(resultado);
+        assertEquals(999L, resultado.getId());
+
+        verify(repository, times(1)).findById(999L);
+
+    }
+
 }
