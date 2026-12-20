@@ -119,5 +119,61 @@ public class SmsMessageServiceTest {
         verify(repository, times(1)).save(any(SmsMessage.class));
     }
 
+    @Test
+    void deveLancarExcecaoQuandoMensagemNaoExistirAoAlterarStatus(){
+
+        //Mensagem inexistente
+        Long id = 999L;
+
+        //Comportamento do mockito, retornando vazio
+        when(repository.findById(id)).thenReturn(Optional.empty());
+
+        //Executar exceção
+        ResourceNotFoundException exception = assertThrows(ResourceNotFoundException.class, () -> service.alterarStatus(SmsStatus.PENDENTE, id));
+
+        //Verificações
+        assertEquals("Mensagem não encontrada.", exception.getMessage());
+
+        verify(repository, times(1)).findById(id);
+
+        //Como a mensagem não foi encontrada, a Service deve interromper a execução ao lançar a exceção.
+        verify(repository, never()).save(any(SmsMessage.class));
+    }
+
+    @Test
+    void deveAlterarMensagem(){
+
+        //Criação da entidade com dados antigos e dto
+        SmsMessage mensagem = SmsMessage.builder()
+                .id(999L)
+                .remetente("Daniel antigo")
+                .numeroDestinatario("11949389439")
+                .mensagem("Mensagem antiga")
+                .build();
+
+        SmsMessageRequestDTO dto = SmsMessageRequestDTO.builder()
+                .remetente("Daniel Novo")
+                .numeroDestinatario("11949043531")
+                .mensagem("Mensagem atualizada")
+                .build();
+
+        //Comportamento do mockito, com find e save
+        when(repository.findById(999L)).thenReturn(Optional.of(mensagem));
+        when(repository.save(any(SmsMessage.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+        //Execução da service para alterar mensagem
+        SmsMessage resultado = service.alterarMensagem(dto, 999L);
+
+        //Verificações
+        assertNotNull(resultado);
+        assertEquals("Daniel Novo", resultado.getRemetente());
+        assertEquals("11949043531", resultado.getNumeroDestinatario());
+        assertEquals("Mensagem atualizada", resultado.getMensagem());
+
+        verify(repository, times(1)).findById(999L);
+        verify(repository, times(1)).save(any(SmsMessage.class));
+
+    }
+
 
 }
