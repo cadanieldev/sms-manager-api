@@ -172,6 +172,31 @@ public class SmsMessageServiceTest {
 
         verify(repository, times(1)).findById(999L);
         verify(repository, times(1)).save(any(SmsMessage.class));
+    }
+
+    @Test
+    void deveLancarExcecaoQuandoMensagemNaoExistirAoAlterarMensagem(){
+
+        //Criação do id e DTO
+       Long id = 999L;
+       SmsMessageRequestDTO dto = SmsMessageRequestDTO.builder()
+               .remetente("Joana")
+               .numeroDestinatario("11949389330")
+               .mensagem("Tentativa de atualização")
+               .build();
+
+       //Comportamento do mockito vazio
+        when(repository.findById(999L)).thenReturn(Optional.empty());
+
+        //Execução da exceção
+        ResourceNotFoundException exception = assertThrows(ResourceNotFoundException.class, () -> service.alterarMensagem(dto, id));
+
+        //Verificações
+        assertEquals("Mensagem não encontrada.", exception.getMessage());
+
+        verify(repository, times(1)).findById(id);
+        verify(repository, never()).save(any(SmsMessage.class));
+
 
     }
 
