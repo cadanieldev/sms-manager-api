@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.invocation.Invocation;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
@@ -90,7 +91,33 @@ public class SmsMessageServiceTest {
         assertEquals(999L, resultado.getId());
 
         verify(repository, times(1)).findById(999L);
-
     }
+
+    @Test
+    void deveAlterarStatusComSucesso(){
+
+        //Criaçao da entidade com status inicial PENDENTE
+        SmsMessage mensagem = SmsMessage.builder()
+                .id(999L)
+                .status(SmsStatus.PENDENTE)
+                .build();
+
+        //Comportamento do repository com duas operações repository
+
+        when(repository.findById(999L)).thenReturn(Optional.of(mensagem));
+        when(repository.save(any(SmsMessage.class))).thenAnswer(invocation -> invocation.getArgument(0));
+
+
+        //Executar a service e guardar o resultado numa variavel
+        SmsMessage resultado = service.alterarStatus(SmsStatus.ENVIADO, 999L);
+
+        //Verificações
+        assertNotNull(resultado);
+        assertEquals(SmsStatus.ENVIADO, resultado.getStatus());
+
+        verify(repository, times(1)).findById(999L);
+        verify(repository, times(1)).save(any(SmsMessage.class));
+    }
+
 
 }
