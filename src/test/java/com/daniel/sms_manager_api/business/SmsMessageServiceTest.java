@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.invocation.Invocation;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.time.LocalDateTime;
@@ -221,6 +220,24 @@ public class SmsMessageServiceTest {
         //Verificações
         verify(repository, times(1)).findById(id);
         verify(repository, times(1)).delete(mensagem);
+    }
+
+    @Test
+    void deveLancarExcecaoQuandoMensagemNaoExistirAoDeleta(){
+
+        Long id = 999L;
+
+        //Comportamento do mockito
+        when(repository.findById(id)).thenReturn(Optional.empty());
+
+        //Execução da exceção
+        ResourceNotFoundException exception = assertThrows(ResourceNotFoundException.class, () -> service.deletaMensagem(id));
+
+        //Verificações
+        assertEquals("Mensagem não encontrada.", exception.getMessage());
+
+        verify(repository, times(1)).findById(id);
+        verify(repository, never()).delete(any(SmsMessage.class));
     }
 
 
