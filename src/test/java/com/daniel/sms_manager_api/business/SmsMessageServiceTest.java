@@ -196,8 +196,31 @@ public class SmsMessageServiceTest {
 
         verify(repository, times(1)).findById(id);
         verify(repository, never()).save(any(SmsMessage.class));
+    }
+
+    @Test
+    void deveDeletarMensagemComSucesso(){
+
+        Long id = 999L;
+
+       //Criação da entidade
+        SmsMessage mensagem = SmsMessage.builder()
+                .id(id)
+                .remetente("Daniel")
+                .mensagem("Mensagem será deletada.")
+                .build();
 
 
+
+        //Comportamento do mockito
+        when(repository.findById(id)).thenReturn(Optional.of(mensagem));
+
+        //Execução da service deletar
+        service.deletaMensagem(id);
+
+        //Verificações
+        verify(repository, times(1)).findById(id);
+        verify(repository, times(1)).delete(mensagem);
     }
 
 
