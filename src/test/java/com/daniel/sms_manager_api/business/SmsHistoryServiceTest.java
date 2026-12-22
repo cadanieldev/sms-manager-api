@@ -6,6 +6,7 @@ import com.daniel.sms_manager_api.business.dto.SmsHistoryRequestDTO;
 import com.daniel.sms_manager_api.business.dto.SmsHistoryResponseDTO;
 import com.daniel.sms_manager_api.infrastructure.entity.SmsHistory;
 import com.daniel.sms_manager_api.infrastructure.entity.SmsMessage;
+import com.daniel.sms_manager_api.infrastructure.exceptions.ResourceNotFoundException;
 import com.daniel.sms_manager_api.infrastructure.repository.SmsHistoryRepository;
 import com.daniel.sms_manager_api.infrastructure.repository.SmsMessageRepository;
 import org.junit.jupiter.api.Test;
@@ -16,8 +17,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -111,6 +111,24 @@ public class SmsHistoryServiceTest {
 
         verify(smsHistoryRepository, times(1)).findById(999L);
         verify(mapper, times(1)).toDto(any(SmsHistory.class));
+    }
+
+    @Test
+    void deveLancarExcecaoQuandoHistoricoNaoExistir(){
+
+        Long id = 999L;
+
+        //Comportamento do mockito
+        when(smsHistoryRepository.findById(id)).thenReturn(Optional.empty());
+
+        //Execução da exceçao
+        ResourceNotFoundException exception = assertThrows(ResourceNotFoundException.class, () -> service.consultarHistorico(id));
+
+        //Verificações
+        assertEquals("Histórico não encontrado.", exception.getMessage());
+
+        verify(smsHistoryRepository, times(1)).findById(id);
+        verify(mapper, never()).toDto(any(SmsHistory.class));
     }
 
 
