@@ -15,6 +15,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -129,6 +130,60 @@ public class SmsHistoryServiceTest {
 
         verify(smsHistoryRepository, times(1)).findById(id);
         verify(mapper, never()).toDto(any(SmsHistory.class));
+    }
+
+    @Test
+    void deveListarHistoricosComSucesso(){
+
+        //Criação da entidade
+        SmsHistory enviado = SmsHistory.builder()
+                .id(1L)
+                .statusMensagem("ENVIADO")
+                .build();
+
+        SmsHistory entregue = SmsHistory.builder()
+                .id(2L)
+                .statusMensagem("ENTREGUE")
+                .build();
+
+        //DTO
+
+        SmsHistoryResponseDTO rdtoEnviado = SmsHistoryResponseDTO.builder()
+                .id(1L)
+                .statusMensagem("ENVIADO")
+                .descricao("Mensagem enviada com sucesso.")
+                .smsMessageId(1L)
+                .build();
+
+        SmsHistoryResponseDTO rdtoEntregue = SmsHistoryResponseDTO.builder()
+                .id(2L)
+                .statusMensagem("ENTREGUE")
+                .descricao("Mensagem entregue com sucesso")
+                .smsMessageId(2L)
+                .build();
+
+        //Agrupar as entidades em lista
+
+        List<SmsHistory> historicos = List.of(enviado, entregue);
+
+        //Comportamento findAll no mockito
+        when(smsHistoryRepository.findAll()).thenReturn(historicos);
+        when(mapper.toDto(enviado)).thenReturn(rdtoEnviado);
+        when(mapper.toDto(entregue)).thenReturn(rdtoEntregue);
+
+        //Execução da service
+
+        List<SmsHistoryResponseDTO> resultado = service.listarHistorico();
+
+        //Verificações
+        assertNotNull(resultado);
+        assertEquals(2, resultado.size());
+        assertEquals("ENVIADO", resultado.get(0).getStatusMensagem());
+        assertEquals("ENTREGUE", resultado.get(1).getStatusMensagem());
+
+        verify(smsHistoryRepository, times(1)).findAll();
+        verify(mapper, times(1)).toDto(enviado);
+        verify(mapper,times(1)).toDto(entregue);
     }
 
 
