@@ -186,5 +186,75 @@ public class SmsHistoryServiceTest {
         verify(mapper,times(1)).toDto(entregue);
     }
 
+    @Test
+    void deveRetornarListaVaziaQuandoNaoExistiremHistoricos(){
+
+        //Comportamento do mockito
+        when(smsHistoryRepository.findAll()).thenReturn(List.of());
+
+        //Service
+        List<SmsHistoryResponseDTO> resultado = service.listarHistorico();
+
+        //Verificações
+        assertNotNull(resultado);
+        assertTrue(resultado.isEmpty());
+
+        verify(smsHistoryRepository, times(1)).findAll();
+
+    }
+
+    @Test
+    void deveListarHistoricoPorMensagem(){
+
+        //Entidade
+
+        SmsHistory enviado = SmsHistory.builder()
+                .id(10L)
+                .statusMensagem("ENVIADO")
+                .build();
+
+        SmsHistory entregue = SmsHistory.builder()
+                .id(20L)
+                .statusMensagem("ENTREGUE")
+                .build();
+
+        //DTO
+        SmsHistoryResponseDTO rdtoEnviado = SmsHistoryResponseDTO.builder()
+                .id(10L)
+                .statusMensagem("ENVIADO")
+                .descricao("Mensagem enviada com sucesso.")
+                .smsMessageId(5L)
+                .build();
+
+        SmsHistoryResponseDTO rdtoEntregue = SmsHistoryResponseDTO.builder()
+                .id(20L)
+                .statusMensagem("ENTREGUE")
+                .descricao("Mensagem entregue com sucesso")
+                .smsMessageId(5L)
+                .build();
+
+        List<SmsHistory> historicos = List.of(enviado, entregue);
+
+        Long id = 5L;
+
+        when(smsHistoryRepository.findBySmsMessage_Id(id)).thenReturn(historicos);
+        when(mapper.toDto(enviado)).thenReturn(rdtoEnviado);
+        when(mapper.toDto(entregue)).thenReturn(rdtoEntregue);
+
+        //Execução da service
+
+        List<SmsHistoryResponseDTO> resultado = service.listarHistoricoPorMensagem(id);
+
+        //Verificações
+        assertNotNull(resultado);
+        assertEquals(2, resultado.size());
+        assertEquals("ENVIADO", resultado.get(0).getStatusMensagem());
+        assertEquals("ENTREGUE", resultado.get(1).getStatusMensagem());
+
+        verify(smsHistoryRepository, times(1)).findBySmsMessage_Id(id);
+        verify(mapper, times(1)).toDto(enviado);
+        verify(mapper,times(1)).toDto(entregue);
+
+    }
 
 }
