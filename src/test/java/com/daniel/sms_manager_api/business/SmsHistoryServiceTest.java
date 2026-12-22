@@ -1,0 +1,117 @@
+package com.daniel.sms_manager_api.business;
+
+
+import com.daniel.sms_manager_api.business.converter.SmsHistoryMapper;
+import com.daniel.sms_manager_api.business.dto.SmsHistoryRequestDTO;
+import com.daniel.sms_manager_api.business.dto.SmsHistoryResponseDTO;
+import com.daniel.sms_manager_api.infrastructure.entity.SmsHistory;
+import com.daniel.sms_manager_api.infrastructure.entity.SmsMessage;
+import com.daniel.sms_manager_api.infrastructure.repository.SmsHistoryRepository;
+import com.daniel.sms_manager_api.infrastructure.repository.SmsMessageRepository;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import java.util.Optional;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)
+public class SmsHistoryServiceTest {
+
+    @Mock
+    SmsMessageRepository smsMessageRepository;
+
+    @Mock
+    SmsHistoryRepository smsHistoryRepository;
+
+    @Mock
+    SmsHistoryMapper mapper;
+
+    @InjectMocks
+    SmsHistoryService service;
+
+    @Test
+    void deveSalvarHistoricoComSucesso(){
+
+        //Dados em entidade e dto
+        SmsMessage mensagem = SmsMessage.builder()
+                .id(999L)
+                .remetente("Daniel")
+                .build();
+
+        SmsHistoryRequestDTO dto = SmsHistoryRequestDTO.builder()
+                .statusMensagem("ENVIADO")
+                .descricao("Mensagem enviada com sucesso")
+                .smsMessageId(999L)
+                .build();
+
+        SmsHistoryResponseDTO rdto = SmsHistoryResponseDTO.builder()
+                .id(999L)
+                .statusMensagem("ENVIADO")
+                .descricao("Mensagem enviada com sucesso")
+                .smsMessageId(999L)
+                .build();
+
+        //Comportamento do mockito
+        when(smsMessageRepository.findById(999L)).thenReturn(Optional.of(mensagem));
+        when(smsHistoryRepository.save(any(SmsHistory.class))).thenAnswer(invocation -> invocation.getArgument(0));
+        when(mapper.toDto(any(SmsHistory.class))).thenReturn(rdto);
+
+
+        //Execução da service
+        SmsHistoryResponseDTO resultado = service.salvarHistorico(dto);
+
+        //Verificações
+        assertNotNull(resultado);
+        assertEquals("ENVIADO", resultado.getStatusMensagem());
+        assertEquals(999L, resultado.getId());
+        assertEquals("Mensagem enviada com sucesso", resultado.getDescricao());
+        assertEquals(999L, resultado.getSmsMessageId());
+
+       verify(smsMessageRepository, times(1)).findById(999L);
+       verify(smsHistoryRepository, times(1)).save(any(SmsHistory.class));
+       verify(mapper, times(1)).toDto(any(SmsHistory.class));
+    }
+
+    @Test
+    void deveConsultarHistoricoComSucesso(){
+
+        //Dados da entidade e dto
+        SmsHistory mensagem = SmsHistory.builder()
+                .id(999L)
+                .statusMensagem("ENVIADO")
+                .descricao("Mensagem enviada com sucesso")
+                .build();
+        SmsHistoryResponseDTO rdto = SmsHistoryResponseDTO.builder()
+                .id(999L)
+                .statusMensagem("ENVIADO")
+                .descricao("Mensagem enviada com sucesso")
+                .smsMessageId(999L)
+                .build();
+
+        //Configurar o mockito
+        when(smsHistoryRepository.findById(999L)).thenReturn(Optional.of(mensagem));
+        when(mapper.toDto(any(SmsHistory.class))).thenReturn(rdto);
+
+        //Execução da service
+        SmsHistoryResponseDTO resultado = service.consultarHistorico(999L);
+
+        //Verificações
+        assertNotNull(resultado);
+        assertEquals("Mensagem enviada com sucesso", resultado.getDescricao());
+        assertEquals("ENVIADO", resultado.getStatusMensagem());
+        assertEquals(999L, resultado.getId());
+        assertEquals(999L, resultado.getSmsMessageId());
+
+        verify(smsHistoryRepository, times(1)).findById(999L);
+        verify(mapper, times(1)).toDto(any(SmsHistory.class));
+    }
+
+
+}
