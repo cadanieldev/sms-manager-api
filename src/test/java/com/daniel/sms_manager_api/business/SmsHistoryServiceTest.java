@@ -257,4 +257,25 @@ public class SmsHistoryServiceTest {
 
     }
 
+    @Test
+    void deveRetornarUmaListaVaziaQuandoNaoPossuirHistorico(){
+
+        Long id = 5L;
+
+        //Comportamento do mockito
+        when(smsHistoryRepository.findBySmsMessage_Id(id)).thenReturn(List.of());
+
+        //Service
+
+        List<SmsHistoryResponseDTO> resultado = service.listarHistoricoPorMensagem(id);
+
+        //Verificações
+        assertNotNull(resultado);
+        assertTrue(resultado.isEmpty());
+
+        verify(smsHistoryRepository, times(1)).findBySmsMessage_Id(id);
+
+    }
+
+
 }
